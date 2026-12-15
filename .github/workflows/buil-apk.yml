@@ -11,8 +11,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Show repo files
+        run: find . -not -path './.git/*' -type f | sort
+
       - name: Find project folder
-        run: echo "PROJECT_DIR=$(dirname "$(find . -name settings.gradle.kts | head -1)")" >> "$GITHUB_ENV"
+        run: |
+          F=$(find . -name settings.gradle.kts | head -1)
+          if [ -z "$F" ]; then
+            echo "ERROR: settings.gradle.kts not found in repo. Upload the android-video-compressor project files."
+            exit 1
+          fi
+          echo "PROJECT_DIR=$(dirname "$F")" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
         with:
